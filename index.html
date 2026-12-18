@@ -1,0 +1,268 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f2b81d"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Sunflower Tasty Billing</title>
+<meta name="claude:search" content="Billing app for a mixture and murukku business, in simple English. Tap items to make a bill, track customer balances, stock, raw materials and expenses, and see sales totals. Looks like a small shop POS.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@600;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* layout: turmeric header, tab strip, one column on phone, items + bill side by side on wide screens */
+:root{--bg:#fbfaf7;--card:#fff;--fg:#2b1a10;--mute:#76655a;--line:#e6ddd0;--gold:#f2b81d;--on-gold:#2b1a10;--chili:#b3261e;--on-chili:#fff;--good:#1f7a45;--disp:"Baloo Thambi 2",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#19120d;--card:#241a13;--fg:#f6ece0;--mute:#b7a596;--line:#3b2d22;--gold:#e0a814;--chili:#ff8a7a;--on-chili:#2b0b07;--good:#6fd39a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#19120d;--card:#241a13;--fg:#f6ece0;--mute:#b7a596;--line:#3b2d22;--gold:#e0a814;--chili:#ff8a7a;--on-chili:#2b0b07;--good:#6fd39a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--gold);color:var(--on-gold);padding-block:12px}
+header .wrap{display:flex;align-items:center;gap:12px}
+h1{font:800 1.5rem/1.2 var(--disp);margin:0}
+h2{font:600 1.15rem/1.3 var(--disp);margin:0 0 8px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+nav button{white-space:nowrap}
+nav button[aria-current="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.main{background:var(--chili);color:var(--on-chili);border-color:var(--chili)}
+button.small{padding:4px 10px;font-size:13px}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+label{display:grid;gap:2px;font-size:13px;color:var(--mute);min-width:0}
+label input,label select{font-size:15px;color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.stack{display:grid;gap:14px;padding-block:6px 40px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}
+.pos{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.pos{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tile{text-align:left;display:grid;gap:2px;padding:12px}
+.tile b{font:600 1.05rem/1.2 var(--disp)}
+.tile span{color:var(--mute);font-size:13px;font-weight:400}.tile span.bad{color:var(--chili);font-weight:700}
+.step{display:flex;gap:2px;align-items:center}.step input{width:52px;text-align:center;padding:8px 2px}.step button{min-width:36px;padding:4px}
+.line b{grid-column:1/-1}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;padding-block:6px;border-bottom:1px dashed var(--line)}
+.line b{overflow-wrap:anywhere}
+.total{display:flex;justify-content:space-between;font:800 1.6rem var(--disp);padding-block:6px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.n{text-align:right}
+.bad{color:var(--chili);font-weight:700}.ok{color:var(--good)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stats b{display:block;font:800 1.4rem var(--disp);font-variant-numeric:tabular-nums}
+.stats span,.mute{color:var(--mute);font-size:13px}
+.slip{background:var(--card);border:1px dashed var(--mute);padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw;z-index:20}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:4px env(safe-area-inset-right,0px) calc(4px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+nav button,nav button[aria-current="true"]{border:0;background:none;color:var(--mute);padding:4px 0;font-size:11px;display:grid;justify-items:center;gap:2px}
+nav button[aria-current="true"]{color:var(--fg)}
+nav button[aria-current="true"] svg{background:var(--gold);color:var(--on-gold)}
+nav svg{width:44px;height:28px;padding:4px 12px;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main.stack{padding-bottom:150px}
+button{min-height:44px}button.small{min-height:36px}input,select{min-height:44px;font-size:16px}label input,label select{font-size:16px}
+.bar{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:12;font:800 1.3rem var(--disp)}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--good);color:var(--card);font-weight:600;text-decoration:none}
+@media print{header,nav,.noprint,#toast{display:none!important}}
+</style>
+<header><div class="wrap">
+<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(0 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(30 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(60 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(90 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(120 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(150 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(180 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(210 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(240 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(270 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(300 20 20)"/><ellipse cx="20" cy="7" rx="3.4" ry="6.5" transform="rotate(330 20 20)"/><circle cx="20" cy="20" r="7"/></svg>
+<h1 id="shop">Sunflower Tasty</h1></div></header>
+<div class="wrap">
+<p id="note" class="mute" hidden></p>
+<main id="view" class="stack"><p>Loading…</p></main>
+</div>
+<nav id="nav" class="noprint" aria-label="Menu"></nav>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const COLS=["products","materials","customers","bills","payments","expenses","config"];
+const S=Object.fromEntries(COLS.map(c=>[c,{}]));
+let db=null,tab="bill",cart=[],draft={},last=null,armed="",busy=false;
+const LS="murukku-billing-v1", $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:0};
+const rs=v=>"Rs "+num(v).toLocaleString("en-US",{maximumFractionDigits:2});
+const day=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const list=c=>Object.entries(S[c]).map(([id,v])=>({...v,id}));
+const byName=c=>list(c).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const recent=c=>list(c).sort((a,b)=>num(b.ts)-num(a.ts));
+
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch{toast("Could not save in this browser")}}
+async function put(c,id,v){const o={...v};delete o.id;if(db)await db.collection(c).doc(id).set(o);S[c][id]=o;if(!db)saveLocal()}
+async function del(c,id){if(db)await db.collection(c).doc(id).delete();delete S[c][id];if(!db)saveLocal()}
+async function bump(c,id,field,by){const d=S[c][id];if(d)await put(c,id,{...d,[field]:Math.round((num(d[field])+by)*1000)/1000})}
+
+/* views */
+const TABS={bill:"Sell",bills:"Bills",paaki:"Credit",stock:"Stock",selavu:"Expenses",report:"Report"};
+const ICON={bill:"M12 5v14M5 12h14",bills:"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",paaki:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-5 15-5 16 0",stock:"M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10",selavu:"M3 6h18v12H3zM3 10h18M7 15h3",report:"M4 20V10M10 20V4M16 20v-7M22 20H2"};
+const table=(head,rows,empty)=>rows.length?`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`:`<p class="mute">${empty}</p>`;
+const opts=(c,first)=>`<option value="">${first}</option>`+byName(c).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+const btn=(act,id,label,cls="small")=>`<button class="${cls}" data-act="${act}" data-id="${esc(id||"")}">${armed===act+id?"Tap again":label}</button>`;
+const field=(id,label,type="text",extra="")=>`<label>${label}<input id="${id}" type="${type}" ${type==="number"?'inputmode="decimal" step="any"':""} ${extra}></label>`;
+const cartTotal=()=>Math.max(0,cart.reduce((s,l)=>s+num(l.qty)*num(l.price),0)-num($("bx")?$("bx").value:draft.bx));
+const wa=b=>{let p=String(S.customers[b.cid]?.phone||"").replace(/\D/g,"");if(p.startsWith("0"))p="94"+p.slice(1);return "https://wa.me/"+p+"?text="+encodeURIComponent(slip(b))};
+
+function slip(b){
+  const c=S.config.main||{};
+  return [c.shop||"Sunflower Tasty",c.phone||"","Bill #"+b.no+"   "+b.date,"Customer: "+b.cname,"--------------------------",
+  ...b.lines.map(l=>`${l.name}\n  ${l.qty} x ${l.price} = ${rs(l.qty*l.price)}`),"--------------------------",
+  b.disc?"Discount: "+rs(b.disc):"",
+  "Total   : "+rs(b.total),"Paid    : "+rs(b.paid)+(b.method?" ("+b.method+")":""),"Balance : "+rs(b.total-b.paid),"Thank you!"].filter(Boolean).join("\n");
+}
+
+const V={
+ bill(){
+  const tiles=byName("products").map(p=>`<button class="tile" data-act="add" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span>${rs(p.price)}</span><span class="${num(p.stock)<=num(p.low)?"bad":""}">Stock ${num(p.stock)}</span></button>`).join("");
+  const lines=cart.map((l,i)=>`<div class="line"><b>${esc(l.name)}</b><span class="step"><button class="small" data-act="less" data-id="${i}" aria-label="One less">−</button><input aria-label="Qty" type="number" inputmode="decimal" id="q${i}" data-i="${i}" data-k="qty" value="${esc(l.qty)}"><button class="small" data-act="plus" data-id="${i}" aria-label="One more">+</button></span><input aria-label="Rate" type="number" inputmode="decimal" id="r${i}" data-i="${i}" data-k="price" value="${esc(l.price)}"><button class="small" data-act="rm" data-id="${i}" aria-label="Remove">✕</button></div>`).join("");
+  return `${last&&S.bills[last]?`<section class="card"><h2>Bill saved</h2><pre class="slip">${esc(slip(S.bills[last]))}</pre><div class="row noprint"><a class="btn" target="_blank" rel="noopener" href="${esc(wa(S.bills[last]))}">WhatsApp</a>${btn("copy",last,"Copy","")}${window.claude?"":btn("print",last,"Print","")}${btn("done","","Close","")}</div></section>`:""}
+  <div class="pos noprint"><section class="card"><h2>Tap an item</h2><div class="tiles">${tiles||'<p class="mute">Add products in the Stock tab.</p>'}</div></section>
+  <section class="card"><h2>Bill</h2>${lines||'<p class="mute">No items yet. Tap an item to add it.</p>'}
+  <div class="form" style="margin-top:10px"><label>Customer<select id="bc">${opts("customers","Walk-in")}</select></label><label>Payment<select id="bm"><option>Cash</option><option>Bank</option><option>Credit</option></select></label></div>
+  <details id="more" ${draft.more?"open":""}><summary>More options (new customer, discount, date)</summary><div class="form">${field("bn","New customer name")}${field("bp","Amount paid","number",'placeholder="Full"')}${field("bx","Discount (Rs)","number")}<label>Date<input id="bd" type="date" value="${day()}"></label></div></details>
+  <p>${btn("clear","","Clear bill","")}</p></section></div>
+  <div class="bar noprint"><span id="tot">${rs(cartTotal())}</span>${btn("save","","Save bill","main")}</div>`;
+ },
+ bills(){
+  return `<section class="card"><h2>Old bills</h2><input id="find" type="search" placeholder="Search name, bill no or date" aria-label="Search">${table(["No","Date","Customer",'Total',"Paid",""],recent("bills").sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,500).map(b=>`<tr><td>${esc(b.no)}</td><td>${esc(b.date)}</td><td>${esc(b.cname)}</td><td class="n">${rs(b.total)}</td><td class="n">${rs(b.paid)}</td><td>${btn("show",b.id,"View")} ${btn("delbill",b.id,"Delete")}</td></tr>`),"No bills yet.")}</section>`;
+ },
+ paaki(){
+  return `<section class="card"><h2>Receive a payment</h2><div class="form"><label>Customer<select id="pc">${opts("customers","Choose customer")}</select></label>${field("pa","Amount received","number")}${btn("pay","","Save payment","main")}</div></section>
+  <section class="card"><h2>${draft.cid?"Edit customer":"New customer"}</h2><div class="form">${field("cn","Name")}${field("cp","Phone","tel")}${field("co","Amount owed","number")}${btn("addcust","","Save","")}</div></section>
+  <section class="card"><h2>Who owes you</h2>${table(["Customer","Phone","Owes",""],byName("customers").sort((a,b)=>num(b.bal)-num(a.bal)).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td class="n ${num(c.bal)>0?"bad":"ok"}">${rs(c.bal)}</td><td>${btn("editc",c.id,"Edit")}${num(c.bal)===0?" "+btn("delc",c.id,"Delete"):""}</td></tr>`),"No customers yet.")}</section>
+  <section class="card"><h2>Payments received</h2>${table(["Date","Customer","Amount",""],recent("payments").slice(0,50).map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.cname)}</td><td class="n">${rs(p.amount)}</td><td>${btn("delpay",p.id,"Delete")}</td></tr>`),"None yet.")}</section>`;
+ },
+ stock(){
+  const rows=c=>byName(c).map(p=>`<tr><td>${esc(p.name)}</td>${c==="products"?`<td class="n">${rs(p.price)}</td>`:`<td>${esc(p.unit)}</td>`}<td class="n ${num(p.stock)<=num(p.low)?"bad":""}">${num(p.stock)}${num(p.stock)<=num(p.low)?" low":""}</td><td>${btn(c==="products"?"editp":"editm",p.id,"Edit")} ${btn(c==="products"?"delp":"delm",p.id,"Delete")}</td></tr>`);
+  return `<section class="card"><h2>Made or used today</h2><div class="form"><label>Product made or bought<select id="mp">${opts("products","Select")}</select></label>${field("mq","Qty","number")}${btn("made","","Add stock","main")}</div>
+  <div class="form" style="margin-top:8px"><label>Supply used<select id="um">${opts("materials","Select")}</select></label>${field("uq","Qty","number")}${btn("used","","Reduce stock","")}</div></section>
+  <section class="card"><h2>Products</h2>${table(["Name","Price","Stock",""],rows("products"),"Add one below.")}
+  <h2 style="margin-top:12px">${draft.eid?"Edit product":"New product"}</h2><div class="form">${field("en","Name")}${field("er","Price","number")}${field("es","Stock","number")}${field("el","Warn when below","number")}${btn("savep","","Save","main")}</div></section>
+  <section class="card"><h2>Supplies (raw materials)</h2>${table(["Name","Unit","Stock",""],rows("materials"),"Add one below.")}
+  <h2 style="margin-top:12px">${draft.mid?"Edit supply":"New supply"}</h2><div class="form">${field("rn","Name")}${field("ru","Unit (kg, L)")}${field("rs","Stock","number")}${field("rl","Warn when below","number")}${btn("savem","","Save","main")}</div></section>`;
+ },
+ selavu(){
+  return `<section class="card"><h2>Add an expense</h2><div class="form"><label>Type<select id="xt"><option>Supplies</option><option>Salary</option><option>Transport</option><option>Gas / firewood</option><option>Other</option></select></label><label>Supply bought<select id="xm">${opts("materials","-")}</select></label>${field("xq","Qty","number")}${field("xa","Amount","number")}${field("xn","Note")}${btn("addx","","Save","main")}</div></section>
+  <section class="card"><h2>Expenses</h2>${table(["Date","Type","Details","Amount",""],recent("expenses").slice(0,200).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.type)}</td><td>${esc([x.mname,x.qty||"",x.note].filter(Boolean).join(" "))}</td><td class="n">${rs(x.amount)}</td><td>${btn("delx",x.id,"Delete")}</td></tr>`),"No expenses yet.")}</section>`;
+ },
+ report(){
+  const t=day(),from=draft.from||t.slice(0,8)+"01",to=draft.to||t,sum=(a,k)=>a.reduce((s,x)=>s+num(x[k]),0);
+  const b=list("bills"),p=list("payments"),x=list("expenses"),inR=a=>a.filter(y=>y.date>=from&&y.date<=to),inT=a=>a.filter(y=>y.date===t);
+  const box=(l,v)=>`<div><span>${l}</span><b>${rs(v)}</b></div>`;
+  const low=[...list("products"),...list("materials")].filter(i=>num(i.stock)<=num(i.low)).map(i=>i.name);
+  const items={};for(const y of inR(b))for(const l of y.lines){const m=items[l.name]||(items[l.name]={q:0,v:0});m.q+=num(l.qty);m.v+=l.qty*l.price}
+  const top=Object.entries(items).sort((a,c)=>c[1].v-a[1].v).map(([n,m])=>`<tr><td>${esc(n)}</td><td class="n">${m.q}</td><td class="n">${rs(m.v)}</td></tr>`);
+  const c=S.config.main||{};
+  return `<section><h2>Today</h2><div class="stats">${box("Sales",sum(inT(b),"total"))}${box("Money received",sum(inT(b),"paid")+sum(inT(p),"amount"))}${box("Expenses",sum(inT(x),"amount"))}</div></section>
+  <section class="card"><h2>Choose dates</h2><div class="form"><label>From<input id="from" type="date" value="${from}"></label><label>To<input id="to" type="date" value="${to}"></label></div></section>
+  <section><div class="stats">${box("Sales",sum(inR(b),"total"))}${box("Money received",sum(inR(b),"paid")+sum(inR(p),"amount"))}${box("Expenses",sum(inR(x),"amount"))}${box("Sales − expenses",sum(inR(b),"total")-sum(inR(x),"amount"))}</div></section>
+  <section class="card"><h2>Best sellers</h2>${table(["Item","Qty","Amount"],top,"No sales in these dates.")}</section>
+  <section><h2>Total</h2><div class="stats">${box("Money owed to you",list("customers").reduce((s,y)=>s+Math.max(0,num(y.bal)),0))}</div></section>
+  <section class="card"><h2>Low stock</h2><p>${low.length?`<span class="bad">${esc(low.join(", "))}</span>`:'<span class="ok">All good</span>'}</p></section>
+  <section class="card"><h2>Shop details on the bill</h2><div class="form">${field("sn","Shop name","text",`placeholder="${esc(c.shop||"Sunflower Tasty")}"`)}${field("sp","Phone","tel",`placeholder="${esc(c.phone||"")}"`)}${btn("shop","","Save","")}</div></section>
+  ${window.claude?"":`<section class="card"><h2>Backup</h2><p class="mute">Data is saved only on this phone. Download a backup every week.</p><div class="row">${btn("backup","","Download backup","main")}<label>Restore a backup<input id="restore" type="file" accept=".json"></label></div></section>`}`;
+ }
+};
+
+function render(){
+  const f=document.activeElement?.id;
+  $("shop").textContent=S.config.main?.shop||"Sunflower Tasty";
+  $("nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-tab="${k}" aria-current="${k===tab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>${v}</button>`).join("");
+  $("view").innerHTML=V[tab]();
+  for(const [k,v] of Object.entries(draft)){const e=$(k);if(e&&k!=="more"&&e.type!=="file")e.value=v}
+  if($("find"))filter();
+  if(f&&$(f))$(f).focus();
+}
+function filter(){const q=val("find").toLowerCase();document.querySelectorAll("#view tr").forEach((r,i)=>{if(i)r.hidden=!!q&&!r.textContent.toLowerCase().includes(q)})}
+const forget=(...k)=>k.forEach(x=>delete draft[x]);
+const val=id=>($(id)?.value||"").trim();
+
+const A={
+ add(id){const p=S.products[id];if(!p)return;const l=cart.find(x=>x.pid===id);if(l)l.qty=num(l.qty)+1;else cart.push({pid:id,name:p.name,qty:1,price:num(p.price)});cart.forEach((x,i)=>forget("q"+i,"r"+i))},
+ rm(i){cart.splice(+i,1);cart.forEach((x,n)=>forget("q"+n,"r"+n))},
+ plus(i){cart[+i].qty=num(cart[+i].qty)+1;forget("q"+i)},
+ less(i){cart[+i].qty=Math.max(1,num(cart[+i].qty)-1);forget("q"+i)},
+ clear(){cart=[];forget("bc","bn","bp","bd","bx","bm")},
+ async save(){
+  const lines=cart.filter(l=>num(l.qty)>0).map(l=>({...l,qty:num(l.qty),price:num(l.price)}));
+  if(!lines.length)return toast("Add an item first");
+  const disc=num(val("bx")),method=val("bm")||"Cash",total=Math.max(0,lines.reduce((s,l)=>s+l.qty*l.price,0)-disc),paid=val("bp")===""?(method==="Credit"?0:total):num(val("bp"));
+  let cid=val("bc");const nn=val("bn");
+  if(nn){const ex=list("customers").find(c=>String(c.name).toLowerCase()===nn.toLowerCase());cid=ex?ex.id:uid();if(!ex)await put("customers",cid,{name:nn,phone:"",bal:0})}
+  if(!cid&&paid<total)return toast("Choose or add a customer for credit");
+  const no=Math.max(1000,...list("bills").map(b=>num(b.no)))+1,id=uid();
+  await put("bills",id,{no,date:val("bd")||day(),ts:Date.now(),cid,cname:cid?S.customers[cid].name:"Walk-in customer",lines,disc,method,total,paid});
+  for(const l of lines)await bump("products",l.pid,"stock",-l.qty);
+  if(cid)await bump("customers",cid,"bal",total-paid);
+  cart=[];last=id;forget("bc","bn","bp","bd","bx","bm");scrollTo(0,0);
+ },
+ done(){last=null},
+ show(id){last=id;tab="bill";scrollTo(0,0)},
+ async copy(id){const t=slip(S.bills[id]);try{await navigator.clipboard.writeText(t);toast("Copied. Paste it in WhatsApp")}catch{toast("Select the bill text and copy it")}},
+ print(){window.print()},
+ async delbill(id){const b=S.bills[id];if(!b)return;await del("bills",id);for(const l of b.lines)await bump("products",l.pid,"stock",l.qty);if(b.cid)await bump("customers",b.cid,"bal",b.paid-b.total);if(last===id)last=null},
+ async addcust(){const n=val("cn");if(!n)return toast("Enter a name");await put("customers",draft.cid||uid(),{name:n,phone:val("cp"),bal:num(val("co"))});forget("cid","cn","cp","co")},
+ editc(id){const c=S.customers[id];Object.assign(draft,{cid:id,cn:c.name,cp:c.phone,co:c.bal});scrollTo(0,0)},
+ async delc(id){await del("customers",id)},
+ async pay(){const c=val("pc"),a=num(val("pa"));if(!c||a<=0)return toast("Choose a customer and amount");await put("payments",uid(),{date:day(),ts:Date.now(),cid:c,cname:S.customers[c].name,amount:a});await bump("customers",c,"bal",-a);forget("pc","pa")},
+ async delpay(id){const p=S.payments[id];if(!p)return;await del("payments",id);await bump("customers",p.cid,"bal",p.amount)},
+ async made(){const p=val("mp"),q=num(val("mq"));if(!p||!q)return toast("Choose a product and quantity");await bump("products",p,"stock",q);forget("mp","mq");toast("Stock added")},
+ async used(){const m=val("um"),q=num(val("uq"));if(!m||!q)return toast("Choose a supply and quantity");await bump("materials",m,"stock",-q);forget("um","uq");toast("Stock reduced")},
+ editp(id){const p=S.products[id];Object.assign(draft,{eid:id,en:p.name,er:p.price,es:p.stock,el:p.low})},
+ async savep(){if(!val("en"))return toast("Enter a name");await put("products",draft.eid||uid(),{name:val("en"),price:num(val("er")),stock:num(val("es")),low:num(val("el"))});forget("eid","en","er","es","el")},
+ async delp(id){await del("products",id);cart=cart.filter(l=>l.pid!==id)},
+ async delm(id){await del("materials",id)},
+ editm(id){const p=S.materials[id];Object.assign(draft,{mid:id,rn:p.name,ru:p.unit,rs:p.stock,rl:p.low})},
+ async savem(){if(!val("rn"))return toast("Enter a name");await put("materials",draft.mid||uid(),{name:val("rn"),unit:val("ru"),stock:num(val("rs")),low:num(val("rl"))});forget("mid","rn","ru","rs","rl")},
+ async addx(){const a=num(val("xa")),m=val("xm"),q=num(val("xq"));if(a<=0)return toast("Enter the amount");await put("expenses",uid(),{date:day(),ts:Date.now(),type:val("xt"),mid:m,mname:m?S.materials[m].name:"",qty:q,amount:a,note:val("xn")});if(m&&q)await bump("materials",m,"stock",q);forget("xt","xm","xq","xa","xn")},
+ async delx(id){const x=S.expenses[id];if(!x)return;await del("expenses",id);if(x.mid&&x.qty)await bump("materials",x.mid,"stock",-x.qty)},
+ async shop(){const c=S.config.main||{};await put("config","main",{shop:val("sn")||c.shop||"",phone:val("sp")||c.phone||""});forget("sn","sp")},
+ backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="sunflower-tasty-backup-"+day()+".json";a.click()}
+};
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;armed="";render();return}
+  const b=e.target.closest("[data-act]");if(!b||busy)return;
+  const {act,id}=b.dataset;
+  if(act.startsWith("del")&&armed!==act+id){armed=act+id;render();return}
+  armed="";busy=true;b.disabled=true;
+  try{await A[act](id)}catch(err){console.error(err);toast("Not saved. Check internet and permission")}
+  busy=false;render();
+});
+document.addEventListener("input",e=>{
+  const t=e.target;if(!t.id||t.type==="file")return;
+  if(t.dataset.k){cart[+t.dataset.i][t.dataset.k]=t.value;$("tot").textContent=rs(cartTotal());return}
+  draft[t.id]=t.value;
+  if(t.id==="bx")$("tot").textContent=rs(cartTotal());
+  if(t.id==="find")filter();
+});
+document.addEventListener("toggle",e=>{if(e.target.id==="more")draft.more=e.target.open},true);
+document.addEventListener("change",async e=>{
+  if(e.target.id==="from"||e.target.id==="to"){draft[e.target.id]=e.target.value;render();return}
+  if(e.target.id!=="restore"||!e.target.files[0])return;
+  try{const d=JSON.parse(await e.target.files[0].text());if(!d.products||!d.bills)throw 0;for(const c of COLS)S[c]=d[c]||{};saveLocal();toast("Backup restored");render()}catch{toast("This file is not a valid backup")}
+});
+
+function startLocal(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(LS))}catch{}
+  if(d)for(const c of COLS)S[c]=d[c]||{};
+  else{
+    [["mix100","Mixture 100g",100,50],["mix1k","Mixture 1kg",900,10],["mur100","Murukku 100g",110,50],["mur1k","Murukku 1kg",1000,10]].forEach(([i,name,price,low])=>S.products[i]={name,price,stock:0,low});
+    [["kadalai","Kadalai maavu","kg",10],["arisi","Arisi maavu","kg",5],["ulunthu","Ulunthu maavu","kg",5],["ennai","Ennai","L",10],["milagai","Milagai thool","kg",2],["cover","Packing cover","pcs",100]].forEach(([i,name,unit,low])=>S.materials[i]={name,unit,stock:0,low});
+  }
+  render();
+}
+(async()=>{
+  if(window.claude){try{db=await window.claude.use("db")}catch{db=null}}
+  if(!db){if(window.claude){$("note").textContent="Saving on this phone only.";$("note").hidden=false}return startLocal()}
+  const seen=new Set();
+  for(const c of COLS){
+    const q=c==="bills"||c==="payments"||c==="expenses"?db.collection(c).orderBy("ts","desc").limit(1000):db.collection(c).limit(1000);
+    q.onSnapshot(s=>{S[c]=Object.fromEntries(s.docs.map(d=>[d.id,{...d.data()}]));seen.add(c);if(seen.size===COLS.length&&!busy)render()},err=>{console.error(err);toast("Data did not load. Refresh the page")});
+  }
+})();
+</script>
+
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js");navigator.storage?.persist?.()}</script></body></html>
